@@ -70,7 +70,7 @@ class Q(Generic[T]):
         get_seed: Callable[[], T],
         ask: Callable[[T], dict],
         correct: Callable[[T], str],
-        check: Callable[[T, str], bool] | None = None,
+        check: Callable[[str, str], bool] | None = None,
         explain: Callable[[T], dict] | None = None,
     ):
         """Initialize a Question template.
