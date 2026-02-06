@@ -52,7 +52,7 @@ export function showResult(data) {
         <span class="text-2xl mr-3">${icon}</span>
         <div>
           <p class="font-bold ${textColor} text-lg">${message}</p>
-          <p class="text-gray-600 dark:text-gray-400 mt-1">Your answer: <span class="font-semibold">${data.submitted_answer}</span></p>
+           <p class="text-gray-600 dark:text-gray-400 mt-1">Correct answer: <span class="font-semibold">${data.correct_answer}</span></p>
         </div>
       </div>
     </div>
