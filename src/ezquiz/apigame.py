@@ -158,7 +158,8 @@ class APIGame:
                 for path, data in self.quizzes.items()
             ]
             return templates.TemplateResponse(
-                "lobby.html",
+                request=request,
+                name="lobby.html",
                 context={
                     "request": request,
                     "quizzes": quiz_list,
@@ -193,7 +194,8 @@ class APIGame:
         async def quiz_landing_page(request: Request):
             """Landing page for a specific quiz with category selection."""
             return templates.TemplateResponse(
-                "index.html",
+                request=request,
+                name="index.html",
                 context={
                     "request": request,
                     "title": title,
