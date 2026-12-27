@@ -43,6 +43,15 @@ from fastapi.templating import Jinja2Templates
 from ezquiz.ezquiz import Q
 
 
+class RevalidatedStaticFiles(StaticFiles):
+    """Static files that browsers must revalidate, so updates show up right away."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 class APIGame:
     """FastAPI-based quiz server supporting multiple quizzes.
 
@@ -144,7 +153,7 @@ class APIGame:
         app = FastAPI(**fastapi_kw)
         app.mount(
             "/static",
-            StaticFiles(directory=Path(__file__).parent / "static"),
+            RevalidatedStaticFiles(directory=Path(__file__).parent / "static"),
             name="static",
         )
 
