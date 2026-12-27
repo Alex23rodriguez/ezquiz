@@ -13,11 +13,21 @@ const questionText = document.getElementById('question-text');
 const answerInput = document.getElementById('answer-input');
 const questionCounter = document.getElementById('question-counter');
 const selectedCategoriesDisplay = document.getElementById('selected-categories-display');
+const scoreDisplay = document.getElementById('score-display');
+const streakDisplay = document.getElementById('streak-display');
 const submitBtn = document.getElementById('submit-btn');
 const questionContainer = document.getElementById('question-container');
 const resultContainer = document.getElementById('result-container');
 const contextContainer = document.getElementById('context-container');
 const questionContext = document.getElementById('question-context');
+
+/**
+ * Update the score and streak shown in the quiz header
+ */
+function renderStats() {
+  scoreDisplay.textContent = `Score: ${state.score}/${state.answered}`;
+  streakDisplay.textContent = `Streak: ${state.streak}`;
+}
 
 /**
  * Display the quiz interface with current question
@@ -35,6 +45,8 @@ export function showQuiz() {
   
   questionCounter.textContent = `Question ${state.questionNumber}`;
   selectedCategoriesDisplay.textContent = state.selectedCategories.join(', ');
+  
+  renderStats();
   
   const question = state.currentQuestion;
   
@@ -146,15 +158,23 @@ async function handleSubmit() {
   }
 
   const answer = getAnswer();
+  const question = state.currentQuestion;
 
   try {
     const data = await submitAnswer(
-      state.currentQuestion.category,
-      state.currentQuestion.seed,
+      question.category,
+      question.seed,
       answer
     );
     
+    // Ignore duplicate or stale responses so an answer is only scored once
+    if (state.showingResult || state.currentQuestion !== question) {
+      return;
+    }
+    
     state.markShowingResult();
+    state.recordAnswer(data.correct);
+    renderStats();
     showResult(data);
   } catch (error) {
     console.error('Error submitting answer:', error);
