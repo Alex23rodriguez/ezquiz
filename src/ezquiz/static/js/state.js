@@ -3,6 +3,9 @@
  * Encapsulates all application state
  */
 
+// Best streak is saved per quiz, since each quiz has its own path
+const BEST_STREAK_KEY = `ezquiz-best-streak:${window.location.pathname}`;
+
 class State {
   constructor() {
     this.selectedCategories = [];
@@ -12,6 +15,7 @@ class State {
     this.score = 0;
     this.answered = 0;
     this.streak = 0;
+    this.bestStreak = Number(localStorage.getItem(BEST_STREAK_KEY)) || 0;
   }
 
   selectCategories(categories) {
@@ -33,6 +37,10 @@ class State {
     if (isCorrect) {
       this.score++;
       this.streak++;
+      if (this.streak > this.bestStreak) {
+        this.bestStreak = this.streak;
+        localStorage.setItem(BEST_STREAK_KEY, String(this.bestStreak));
+      }
     } else {
       this.streak = 0;
     }

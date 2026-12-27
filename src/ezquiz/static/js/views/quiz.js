@@ -15,6 +15,7 @@ const questionCounter = document.getElementById('question-counter');
 const selectedCategoriesDisplay = document.getElementById('selected-categories-display');
 const scoreDisplay = document.getElementById('score-display');
 const streakDisplay = document.getElementById('streak-display');
+const bestStreakDisplay = document.getElementById('best-streak-display');
 const submitBtn = document.getElementById('submit-btn');
 const questionContainer = document.getElementById('question-container');
 const resultContainer = document.getElementById('result-container');
@@ -27,6 +28,7 @@ const questionContext = document.getElementById('question-context');
 function renderStats() {
   scoreDisplay.textContent = `Score: ${state.score}/${state.answered}`;
   streakDisplay.textContent = `Streak: ${state.streak}`;
+  bestStreakDisplay.textContent = `Best: ${state.bestStreak}`;
 }
 
 /**
