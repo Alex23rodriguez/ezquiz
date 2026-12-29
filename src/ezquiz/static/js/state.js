@@ -6,6 +6,9 @@
 // Best streak is saved per quiz, since each quiz has its own path
 const BEST_STREAK_KEY = `ezquiz-best-streak:${window.location.pathname}`;
 
+// Same for the context (hint) visibility
+const CONTEXT_KEY = `ezquiz-context-hidden:${window.location.pathname}`;
+
 class State {
   constructor() {
     this.selectedCategories = [];
@@ -16,6 +19,7 @@ class State {
     this.answered = 0;
     this.streak = 0;
     this.bestStreak = Number(localStorage.getItem(BEST_STREAK_KEY)) || 0;
+    this.contextHidden = localStorage.getItem(CONTEXT_KEY) === "true";
   }
 
   selectCategories(categories) {
@@ -44,6 +48,11 @@ class State {
     } else {
       this.streak = 0;
     }
+  }
+
+  toggleContext() {
+    this.contextHidden = !this.contextHidden;
+    localStorage.setItem(CONTEXT_KEY, String(this.contextHidden));
   }
 
   reset() {

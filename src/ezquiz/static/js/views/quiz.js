@@ -21,6 +21,22 @@ const questionContainer = document.getElementById('question-container');
 const resultContainer = document.getElementById('result-container');
 const contextContainer = document.getElementById('context-container');
 const questionContext = document.getElementById('question-context');
+const contextToggle = document.getElementById('context-toggle');
+
+/**
+ * Show or hide the context (hint) of the current question
+ */
+function applyContext() {
+  const question = state.currentQuestion;
+  const hasContext = Boolean(question && question.context);
+  contextContainer.classList.toggle('hidden', !hasContext);
+  questionContext.classList.toggle('hidden', state.contextHidden);
+  contextToggle.querySelector('.eye-open').classList.toggle('hidden', state.contextHidden);
+  contextToggle.querySelector('.eye-closed').classList.toggle('hidden', !state.contextHidden);
+  const label = state.contextHidden ? 'Show hint' : 'Hide hint';
+  contextToggle.setAttribute('aria-label', label);
+  contextToggle.title = label;
+}
 
 /**
  * Update the score and streak shown in the quiz header
@@ -53,13 +69,8 @@ export function showQuiz() {
   const question = state.currentQuestion;
   
   // Display context if present
-  if (question.context) {
-    questionContext.textContent = question.context;
-    contextContainer.classList.remove('hidden');
-  } else {
-    contextContainer.classList.add('hidden');
-    questionContext.textContent = '';
-  }
+  questionContext.textContent = question.context || '';
+  applyContext();
   
   if (question.type === 'fill') {
     renderFillQuestion(question);
@@ -189,6 +200,11 @@ async function handleSubmit() {
  */
 export function initQuiz() {
   submitBtn.addEventListener('click', handleSubmit);
+  
+  contextToggle.addEventListener('click', () => {
+    state.toggleContext();
+    applyContext();
+  });
   
   // Enter key handler for quiz view
   document.addEventListener('keypress', (e) => {
