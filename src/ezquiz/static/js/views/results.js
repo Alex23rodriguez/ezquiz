@@ -43,16 +43,26 @@ export function showResult(data) {
   
   let explanationHtml = '';
   
-  if (!isCorrect && data.explanation) {
+  if (data.explanation) {
     const exp = data.explanation;
+    const reason = exp.value
+      ? `<p class="text-sm text-gray-700 dark:text-gray-300"><strong>Why:</strong> ${escapeHtml(exp.value)}</p>`
+      : '';
     
     if (exp.type === "text_diff") {
-      explanationHtml = `
-        <div class="bg-gray-50 dark:bg-gray-700 border-l-4 border-gray-400 dark:border-gray-500 p-4">
-          ${renderTextDiff(data.submitted_answer, data.correct_answer)}
-          ${exp.value ? `<p class="mt-3 text-sm text-gray-700 dark:text-gray-300"><strong>Why:</strong> ${escapeHtml(exp.value)}</p>` : ''}
-        </div>
-      `;
+      // The letter diff only helps when the answer was wrong
+      const diff = isCorrect
+        ? ''
+        : renderTextDiff(data.submitted_answer, data.correct_answer);
+      
+      if (diff || reason) {
+        explanationHtml = `
+          <div class="bg-gray-50 dark:bg-gray-700 border-l-4 border-gray-400 dark:border-gray-500 p-4">
+            ${diff}
+            ${reason ? `<p class="${diff ? 'mt-3 ' : ''}text-sm text-gray-700 dark:text-gray-300"><strong>Why:</strong> ${escapeHtml(exp.value)}</p>` : ''}
+          </div>
+        `;
+      }
     } else if (exp.type === "text") {
       explanationHtml = `<div class="bg-blue-50 dark:bg-blue-900/30 border-l-4 border-blue-500 dark:border-blue-600 p-4"><p class="text-gray-700 dark:text-gray-300"><strong>Explanation:</strong> ${escapeHtml(exp.value)}</p></div>`;
     }
