@@ -11,6 +11,17 @@ const questionContainer = document.getElementById('question-container');
 const resultContainer = document.getElementById('result-container');
 
 /**
+ * Escape HTML special characters
+ * @param {string} text - Text to escape
+ * @returns {string} Escaped text
+ */
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = String(text == null ? '' : text);
+  return div.innerHTML;
+}
+
+/**
  * Display the result of an answer submission
  * @param {Object} data - Result data from API
  * @param {boolean} data.correct - Whether answer was correct
@@ -39,10 +50,11 @@ export function showResult(data) {
       explanationHtml = `
         <div class="bg-gray-50 dark:bg-gray-700 border-l-4 border-gray-400 dark:border-gray-500 p-4">
           ${renderTextDiff(data.submitted_answer, data.correct_answer)}
+          ${exp.value ? `<p class="mt-3 text-sm text-gray-700 dark:text-gray-300"><strong>Why:</strong> ${escapeHtml(exp.value)}</p>` : ''}
         </div>
       `;
     } else if (exp.type === "text") {
-      explanationHtml = `<div class="bg-blue-50 dark:bg-blue-900/30 border-l-4 border-blue-500 dark:border-blue-600 p-4"><p class="text-gray-700 dark:text-gray-300"><strong>Explanation:</strong> ${exp.value}</p></div>`;
+      explanationHtml = `<div class="bg-blue-50 dark:bg-blue-900/30 border-l-4 border-blue-500 dark:border-blue-600 p-4"><p class="text-gray-700 dark:text-gray-300"><strong>Explanation:</strong> ${escapeHtml(exp.value)}</p></div>`;
     }
   }
   
