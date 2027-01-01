@@ -5,9 +5,9 @@
 /**
  * Fetch the next question from the API
  * @param {string[]} categories - Selected category names
- * @param {*} [previousSeed] - Seed of the previous question, so the server can
- *                             continue an ordered sequence instead of picking
- *                             at random
+ * @param {*} [previousSeed] - Seed of the previous question, sent back so the
+ *                             server can continue an ordered sequence instead
+ *                             of picking at random
  * @returns {Promise<Object>} Question data or completion status
  */
 export async function fetchNextQuestion(categories, previousSeed = null) {
