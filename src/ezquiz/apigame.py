@@ -79,9 +79,16 @@ class APIGame:
         >>> game.start(host="localhost", port=8000)
     """
 
-    def __init__(self) -> None:
-        """Initialize an empty quiz server."""
+    def __init__(self, enable_debug: bool = True) -> None:
+        """Initialize an empty quiz server.
+
+        Args:
+            enable_debug: Whether to serve the /debug page, which lists the
+                questions of every quiz with their answers. Turn it off for
+                a public server where the answers should stay secret.
+        """
         self.quizzes = {}  # subpath -> {"title": str, "qs": dict[str, Q]}
+        self.enable_debug = enable_debug
 
     def add_quiz(self, subpath: str, title: str, qs: dict[str, Q]) -> None:
         """Add a quiz at the given subpath.
@@ -179,7 +186,81 @@ class APIGame:
         for subpath, quiz_data in self.quizzes.items():
             self._register_quiz_routes(app, subpath, quiz_data, templates)
 
+        if self.enable_debug:
+            self._register_debug_route(app, templates)
+
         uvicorn.run(app, host=host, port=port)
+
+    def _register_debug_route(self, app: FastAPI, templates: Jinja2Templates) -> None:
+        """Register the debug page.
+
+        The page lists the questions of every quiz with their answers, so the
+        content can be checked without playing through the quiz.
+        """
+
+        @app.get("/debug", response_class=HTMLResponse)
+        async def debug_page(request: Request):
+            """List every question of every quiz with its answer."""
+            sections = []
+            for subpath, quiz_data in self.quizzes.items():
+                categories = []
+                for name, q in quiz_data["qs"].items():
+                    categories.append(
+                        {
+                            "name": name,
+                            "questions": self._collect_questions(q),
+                        }
+                    )
+                sections.append(
+                    {
+                        "path": subpath,
+                        "title": quiz_data["title"],
+                        "categories": categories,
+                    }
+                )
+            return templates.TemplateResponse(
+                request=request,
+                name="debug.html",
+                context={"request": request, "sections": sections},
+            )
+
+    @staticmethod
+    def _collect_questions(q: Q, limit: int = 500) -> list[dict]:
+        """Collect the questions of one Q object with their answers.
+
+        Questions that are generated at random are asked repeatedly, since
+        there is no fixed list of them to show. A question that hands out its
+        questions in order is walked through, feeding each seed back in.
+        """
+        rows = []
+        seen = set()
+        previous = None
+        for _ in range(limit * 3):
+            if len(rows) >= limit:
+                break
+            try:
+                seed = q.next_seed(previous)
+                prompt = q.ask(seed)
+                answer = q.correct(seed)
+                explain = q.explain(seed)
+            except Exception:
+                # A question that cannot be generated is skipped.
+                break
+            previous = seed
+            key = (prompt.get("text"), answer)
+            if key in seen:
+                continue
+            seen.add(key)
+            rows.append(
+                {
+                    "text": prompt.get("text", ""),
+                    "type": prompt.get("type", "simple"),
+                    "context": prompt.get("context", ""),
+                    "answer": answer,
+                    "explanation": explain.get("value", "") if explain else "",
+                }
+            )
+        return rows
 
     def _register_quiz_routes(
         self, app: FastAPI, subpath: str, quiz_data: dict, templates: Jinja2Templates
