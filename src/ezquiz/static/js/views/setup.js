@@ -34,7 +34,7 @@ function syncSidebarCategories() {
  */
 async function loadFirstQuestion() {
   try {
-    const data = await fetchNextQuestion(state.selectedCategories);
+    const data = await fetchNextQuestion(state.selectedCategories, null);
     
     if (data.complete) {
       alert('Quiz complete! Great job!');

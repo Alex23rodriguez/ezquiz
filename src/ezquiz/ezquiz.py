@@ -36,6 +36,28 @@ from typing import Callable, Generic, TypeVar
 T = TypeVar("T")
 
 
+def _accepts_one_argument(func) -> bool:
+    """Check whether a function accepts a single optional argument.
+
+    Used to tell a get_seed that wants the previous seed from one that
+    does not, so both styles work.
+    """
+    import inspect
+
+    try:
+        signature = inspect.signature(func)
+    except (TypeError, ValueError):
+        return False
+    if any(p.kind == p.VAR_POSITIONAL for p in signature.parameters.values()):
+        return False
+    parameters = [
+        p
+        for p in signature.parameters.values()
+        if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)
+    ]
+    return len(parameters) >= 1
+
+
 class Q(Generic[T]):
     """A generic question template for creating quiz questions.
 
@@ -67,7 +89,7 @@ class Q(Generic[T]):
 
     def __init__(
         self,
-        get_seed: Callable[[], T],
+        get_seed: Callable[..., T],
         ask: Callable[[T], dict],
         correct: Callable[[T], str],
         check: Callable[[str, str], bool] | None = None,
@@ -77,14 +99,18 @@ class Q(Generic[T]):
 
         Args:
             get_seed: Function that returns a seed for question generation.
+                It may accept a single optional argument, the previous seed,
+                which lets a question deal out its seeds in a fixed order
+                (for example a shuffled permutation) instead of at random.
             ask: Function that converts seed to question dict.
-            correct: Function that returns correct answer from seed.
+            correct: Function that takes seed and returns correct answer.
             check: Optional custom validation function. Defaults to string equality.
             explain: Optional function returning explanation dict with type and value.
         """
         self.get_seed = get_seed
         self.ask = ask
         self.correct = correct
+        self._takes_previous_seed = _accepts_one_argument(get_seed)
 
         if check is None:
             self.check = (
@@ -98,6 +124,16 @@ class Q(Generic[T]):
 
         else:
             self.explain = explain
+
+    def next_seed(self, previous=None):
+        """Return the next seed, passing the previous one when supported.
+
+        A get_seed that accepts a single optional argument receives the
+        previous seed, which lets it continue an ordered sequence.
+        """
+        if self._takes_previous_seed:
+            return self.get_seed(previous)
+        return self.get_seed()
 
     @classmethod
     def from_dict(

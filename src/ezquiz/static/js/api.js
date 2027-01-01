@@ -5,15 +5,18 @@
 /**
  * Fetch the next question from the API
  * @param {string[]} categories - Selected category names
+ * @param {*} [previousSeed] - Seed of the previous question, so the server can
+ *                             continue an ordered sequence instead of picking
+ *                             at random
  * @returns {Promise<Object>} Question data or completion status
  */
-export async function fetchNextQuestion(categories) {
+export async function fetchNextQuestion(categories, previousSeed = null) {
   const response = await fetch('api/next', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({ categories })
+    body: JSON.stringify({ categories, previous_seed: previousSeed })
   });
   
   if (!response.ok) {

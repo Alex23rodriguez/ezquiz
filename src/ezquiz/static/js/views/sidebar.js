@@ -32,7 +32,10 @@ async function handleUpdateCategories() {
   state.selectCategories(categories);
   
   try {
-    const data = await fetchNextQuestion(state.selectedCategories);
+    const data = await fetchNextQuestion(
+      state.selectedCategories,
+      state.currentQuestion ? state.currentQuestion.seed : null
+    );
     
     if (data.complete) {
       alert('Quiz complete! Great job!');

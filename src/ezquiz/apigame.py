@@ -224,7 +224,7 @@ class APIGame:
             categories = data.get("categories", [])
             cat = choice(categories)
             q = qs[cat]
-            seed = q.get_seed()
+            seed = q.next_seed(data.get("previous_seed"))
             prompt = q.ask(seed)
 
             return JSONResponse(
